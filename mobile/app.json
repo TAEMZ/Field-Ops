@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "TradeGrid FieldOps",
+    "slug": "tradegrid-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#070A12",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tradegrid.fieldops",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "TradeGrid requires GPS location to provide turn-by-turn routing and update dispatch coordinators."
+      }
+    },
+    "android": {
+      "package": "com.tradegrid.fieldops",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-asset"
+    ]
+  }
+}
