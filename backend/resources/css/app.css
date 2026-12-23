@@ -1,26 +1,34 @@
 @import "tailwindcss";
 
+@theme {
+    --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 :root {
-    --bg-main: #0B0F19;
-    --bg-card: #111827;
-    --bg-card-hover: #1F2937;
-    --bg-sidebar: #070A12;
+    --bg-main: #0B0D11;
+    --bg-card: #101319;
+    --bg-card-hover: #161A23;
+    --bg-sidebar: #090B0F;
     --border-color: rgba(255, 255, 255, 0.08);
-    --border-focus: #F59E0B;
-    --primary: #F59E0B;
-    --primary-glow: rgba(245, 158, 11, 0.25);
+    --border-focus: #E2E8F0;
+    --primary: #F5F7FA;
+    --primary-glow: rgba(226, 232, 240, 0.14);
     --accent: #10B981;
     --warning: #F59E0B;
     --danger: #EF4444;
-    --text-main: #F9FAFB;
-    --text-muted: #9CA3AF;
-    --text-dim: #6B7280;
+    --text-main: #F5F7FA;
+    --text-muted: #94A3B8;
+    --text-dim: #64748B;
 }
 
 body {
     background-color: var(--bg-main);
     color: var(--text-main);
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
 }
 

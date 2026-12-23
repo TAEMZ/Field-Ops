@@ -1,239 +1,482 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-    Calendar, 
-    MapPin, 
-    FileText, 
-    Smartphone, 
-    ArrowRight, 
-    Check, 
-    Clock, 
-    Car, 
-    Wrench, 
-    ShieldCheck, 
-    CreditCard 
+import { motion } from 'framer-motion';
+import {
+    Calendar,
+    MapPin,
+    FileText,
+    Clock,
+    ArrowRight,
+    ShieldCheck,
+    CreditCard,
+    CheckCircle2,
+    Navigation,
 } from 'lucide-react';
 import { Link } from '@inertiajs/react';
+import BorderBeam from './BorderBeam';
+import MagicCard from './MagicCard';
+
+const COARSE_GRAIN_URI =
+    "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E\")";
+
+const SPRING_TRANSITION = {
+    type: 'spring',
+    stiffness: 260,
+    damping: 32,
+    mass: 0.9,
+};
+
+function PaneFrame({ title, meta, children }) {
+    return (
+        <div
+            className="rounded-lg border border-white/[0.09] bg-[#0A0D12] overflow-hidden"
+            style={{
+                boxShadow:
+                    'inset 0 2px 6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 rgba(255, 255, 255, 0.05)',
+            }}
+        >
+            <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/[0.07] bg-gradient-to-b from-[#171B25] to-[#11151D]">
+                <span className="text-[11px] font-medium text-slate-200 tracking-[-0.01em]">
+                    {title}
+                </span>
+                <span className="text-[10px] font-mono text-slate-400 tabular-nums">
+                    {meta}
+                </span>
+            </div>
+            <div className="divide-y divide-white/[0.06]">{children}</div>
+        </div>
+    );
+}
+
+function MetricRow({ items }) {
+    return (
+        <div
+            className="grid grid-cols-3 divide-x divide-white/[0.06] rounded-lg border border-white/[0.08] bg-[#090C11] overflow-hidden"
+            style={{
+                boxShadow:
+                    'inset 0 2px 5px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.04)',
+            }}
+        >
+            {items.map((item) => (
+                <div key={item.label} className="px-3 py-2">
+                    <span className="text-[9px] font-mono uppercase tracking-[0.12em] text-slate-500 block">
+                        {item.label}
+                    </span>
+                    <span
+                        className={`mt-0.5 text-[12px] font-mono font-semibold tabular-nums block ${
+                            item.financial ? 'text-emerald-400' : 'text-slate-200'
+                        }`}
+                    >
+                        {item.value}
+                    </span>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function DispatchPreview() {
+    return (
+        <div className="space-y-2.5">
+            <PaneFrame title="Active Dispatch Queue" meta="2 ORDERS">
+                <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[13px] font-medium text-slate-100 truncate">
+                                Excavation: 1200ft Ridge Site
+                            </span>
+                            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-white/[0.10]">
+                                In Progress
+                            </span>
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
+                            <span>Tech Alex</span>
+                            <span className="text-slate-600">/</span>
+                            <span>Austin, TX</span>
+                        </div>
+                    </div>
+                    <span className="text-[13px] font-mono font-semibold text-emerald-400 shrink-0 tabular-nums">
+                        $1,450.00
+                    </span>
+                </div>
+
+                <div className="px-3.5 py-2.5 flex items-center justify-between gap-3 bg-[#0C0F16]">
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[13px] font-medium text-slate-200 truncate">
+                                HVAC Industrial Install: Unit 32B
+                            </span>
+                            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#141821] text-slate-400 border border-white/[0.08]">
+                                Scheduled 2:00 PM
+                            </span>
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-400">
+                            <span>Tech Marcus</span>
+                            <span className="text-slate-600">/</span>
+                            <span>Dallas, TX</span>
+                        </div>
+                    </div>
+                    <span className="text-[13px] font-mono font-semibold text-emerald-400/90 shrink-0 tabular-nums">
+                        $850.00
+                    </span>
+                </div>
+            </PaneFrame>
+
+            <MetricRow
+                items={[
+                    { label: 'Active Crews', value: '14 Crews' },
+                    { label: 'Conflicts', value: '0 Found' },
+                    { label: 'Queued Value', value: '$2,300.00', financial: true },
+                ]}
+            />
+        </div>
+    );
+}
+
+function FleetTrackingPreview() {
+    return (
+        <div className="space-y-2.5">
+            <PaneFrame title="Fleet Telemetry" meta="UNIT 18">
+                <div className="relative h-28 overflow-hidden bg-[#080A0F]">
+                    <img
+                        src="/images/hero-fleet-map.jpg"
+                        alt="Live fleet route preview"
+                        className="w-full h-full object-cover object-center scale-110 opacity-90"
+                        loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E14]/90 via-transparent to-[#0B0E14]/20 pointer-events-none" />
+                    <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-slate-200 bg-[#0B0D11]/85 backdrop-blur-sm border border-white/[0.12] px-2 py-0.5 rounded">
+                            <Navigation className="w-3 h-3 text-teal-300" />
+                            48 mph
+                        </span>
+                        <span className="font-mono text-slate-200 bg-[#0B0D11]/85 backdrop-blur-sm border border-white/[0.12] px-2 py-0.5 rounded tabular-nums">
+                            ETA 12 min
+                        </span>
+                    </div>
+                </div>
+                <div className="px-3.5 py-2 flex items-center justify-between text-[11px]">
+                    <span className="text-slate-200 font-medium truncate">
+                        En route to Austin South Commercial
+                    </span>
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-white/[0.10] shrink-0 ml-2">
+                        On Route
+                    </span>
+                </div>
+            </PaneFrame>
+
+            <MetricRow
+                items={[
+                    { label: 'Vehicles Active', value: '21 Units' },
+                    { label: 'Route Status', value: 'Optimal' },
+                    { label: 'Next Stop', value: '4.2 mi' },
+                ]}
+            />
+        </div>
+    );
+}
+
+function InvoicingPreview() {
+    return (
+        <div className="space-y-2.5">
+            <PaneFrame title="Work Order Invoice" meta="INV-4092">
+                <div className="px-3.5 py-2 flex items-center justify-between text-[12px]">
+                    <span className="text-slate-300">Base Labor Rate (4.0 hrs)</span>
+                    <span className="font-mono text-slate-100 tabular-nums">$300.00</span>
+                </div>
+                <div className="px-3.5 py-2 flex items-center justify-between text-[12px]">
+                    <span className="text-slate-300">Copper Coupling (2x at $14.00)</span>
+                    <span className="font-mono text-slate-100 tabular-nums">$28.00</span>
+                </div>
+                <div className="px-3.5 py-2.5 flex items-center justify-between bg-[#10141C]">
+                    <span className="text-[12px] font-semibold text-white">Total Customer Invoice</span>
+                    <span className="font-mono text-[15px] font-semibold text-emerald-400 tabular-nums">
+                        $328.00
+                    </span>
+                </div>
+            </PaneFrame>
+
+            <MetricRow
+                items={[
+                    { label: 'Gateway', value: 'Chapa Pay' },
+                    { label: 'Line Items', value: '2 Logged' },
+                    { label: 'Checkout', value: 'Ready' },
+                ]}
+            />
+        </div>
+    );
+}
+
+function WageProtectionPreview() {
+    return (
+        <div className="space-y-2.5">
+            <PaneFrame title="Labor Timesheet" meta="SESSION ACTIVE">
+                <div className="px-3.5 py-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <span className="text-[13px] font-medium text-slate-100 block">
+                            Verified Labor Hours
+                        </span>
+                        <div className="mt-0.5 flex items-center gap-2 text-[11px] font-mono text-slate-400 tabular-nums">
+                            <span>03h 24m logged</span>
+                            <span className="text-slate-600">/</span>
+                            <span>$35.00/hr rate</span>
+                        </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                        <span className="text-[15px] font-mono font-semibold text-emerald-400 block tabular-nums">
+                            $119.00
+                        </span>
+                        <span className="text-[10px] text-slate-400">Protected wage</span>
+                    </div>
+                </div>
+                <div className="px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] bg-[#0C0F16]">
+                    <div className="flex items-center gap-2 text-slate-300 min-w-0">
+                        <ShieldCheck className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="truncate">Parts billed to client invoice, never deducted from pay</span>
+                    </div>
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-white/[0.10] shrink-0">
+                        Isolated
+                    </span>
+                </div>
+            </PaneFrame>
+
+            <MetricRow
+                items={[
+                    { label: 'Parts Deduction', value: '$0.00', financial: true },
+                    { label: 'Access Scope', value: 'Self Only' },
+                    { label: 'Export', value: 'Payroll CSV' },
+                ]}
+            />
+        </div>
+    );
+}
+
+const SHOWCASE_CARDS = [
+    {
+        id: 0,
+        index: '01',
+        icon: Calendar,
+        tag: 'DISPATCH & JOBS',
+        title: 'Visual Dispatch Board',
+        subtitle: 'Instant conflict detection and drag-and-drop calendar assignments for field crews.',
+        renderContent: () => <DispatchPreview />,
+    },
+    {
+        id: 1,
+        index: '02',
+        icon: MapPin,
+        tag: 'GPS & TELEMATICS',
+        title: 'Live Fleet Tracking',
+        subtitle: 'Turn-by-turn vehicle routing, live ETA calculations, and clean dispatch geofencing.',
+        renderContent: () => <FleetTrackingPreview />,
+    },
+    {
+        id: 2,
+        index: '03',
+        icon: FileText,
+        tag: 'WORK ORDERS & INVOICES',
+        title: 'Itemized Parts Invoicing',
+        subtitle: 'Automatic bill of materials calculation paired with direct Chapa card checkout.',
+        renderContent: () => <InvoicingPreview />,
+    },
+    {
+        id: 3,
+        index: '04',
+        icon: Clock,
+        tag: 'FIELD PAYROLL',
+        title: 'Technician Wage Protection',
+        subtitle: 'Isolated timesheet stopwatches with labor and travel billed independently of parts.',
+        renderContent: () => <WageProtectionPreview />,
+    },
+];
 
 export default function HoverExpandShowcase({ className = '' }) {
     const [activeIndex, setActiveIndex] = useState(0);
 
-    const showcaseCards = [
-        {
-            id: 0,
-            icon: Calendar,
-            tag: 'DISPATCH & JOBS',
-            title: 'Visual Dispatch Board',
-            sub: 'Instant conflict detection & live calendar drag-and-drop assignments.',
-            accent: 'from-[#BEF264]/20 via-[#22D3EE]/10 to-transparent',
-            badgeColor: 'text-[#BEF264] border-[#BEF264]/30 bg-[#BEF264]/10',
-            renderContent: () => (
-                <div className="space-y-3 mt-4">
-                    <div className="bg-[#11182B] p-3.5 rounded-xl border border-white/10 flex items-center justify-between shadow-inner">
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-white">Excavation – 1200ft Ridge Site</span>
-                                <span className="text-[9px] bg-cyan-400/20 text-[#22D3EE] px-2 py-0.5 rounded font-bold">In Progress</span>
-                            </div>
-                            <span className="text-[10px] text-gray-400">Assigned: Tech Alex &bull; Austin, TX</span>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-[#BEF264]">$1,450.00</span>
-                    </div>
-
-                    <div className="bg-[#11182B] p-3.5 rounded-xl border border-white/10 flex items-center justify-between shadow-inner">
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-white">HVAC Industrial Install – Unit 32B</span>
-                                <span className="text-[9px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-medium">Scheduled 2:00 PM</span>
-                            </div>
-                            <span className="text-[10px] text-gray-400">Assigned: Tech Marcus &bull; Dallas, TX</span>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-slate-300">$850.00</span>
-                    </div>
-                </div>
-            ),
-        },
-        {
-            id: 1,
-            icon: MapPin,
-            tag: 'GPS & TELEMATICS',
-            title: 'Live Fleet Tracking',
-            sub: 'Turn-by-turn vehicle routing, ETA calculations, and dispatch geofencing.',
-            accent: 'from-[#22D3EE]/20 via-[#38BDF8]/10 to-transparent',
-            badgeColor: 'text-[#22D3EE] border-cyan-400/30 bg-cyan-400/10',
-            renderContent: () => (
-                <div className="mt-4 space-y-3">
-                    <div className="bg-[#11182B] p-3.5 rounded-xl border border-white/10 relative overflow-hidden h-28 flex items-center justify-center">
-                        <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#22D3EE_1px,transparent_1px)] [background-size:12px_12px]" />
-                        <svg className="w-full h-full relative z-10">
-                            <path d="M 20 65 Q 80 15 160 45 T 260 25" fill="none" stroke="#22D3EE" strokeWidth="2.5" strokeDasharray="3 3" />
-                            <circle cx="20" cy="65" r="4" fill="#BEF264" />
-                            <circle cx="260" cy="25" r="5" fill="#22D3EE" />
-                        </svg>
-                        <div className="absolute bottom-2 left-3 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-mono text-[#22D3EE] border border-white/10">
-                            Unit 18 &bull; Speed 48 mph
-                        </div>
-                    </div>
-                    <div className="flex items-center justify-between text-xs px-1">
-                        <span className="text-gray-300 font-semibold">En route to Austin South Commercial</span>
-                        <span className="text-[10px] font-mono text-[#BEF264] font-bold">ETA 12 min</span>
-                    </div>
-                </div>
-            ),
-        },
-        {
-            id: 2,
-            icon: FileText,
-            tag: 'WORK ORDERS & INVOICES',
-            title: 'Itemized Parts Invoicing',
-            sub: 'Automatic parts bill of materials calculation with instant Chapa card payments.',
-            accent: 'from-[#BEF264]/20 via-[#10B981]/10 to-transparent',
-            badgeColor: 'text-[#BEF264] border-[#BEF264]/30 bg-[#BEF264]/10',
-            renderContent: () => (
-                <div className="mt-4 space-y-3">
-                    <div className="bg-[#11182B] p-3.5 rounded-xl border border-white/10 space-y-2">
-                        <div className="flex justify-between text-xs text-gray-300">
-                            <span>Base Labor Rate (4.0 hrs)</span>
-                            <span className="font-mono text-white">$300.00</span>
-                        </div>
-                        <div className="flex justify-between text-xs text-gray-300">
-                            <span>Copper Coupling (2x @ $14.00)</span>
-                            <span className="font-mono text-white">$28.00</span>
-                        </div>
-                        <div className="pt-2 border-t border-white/10 flex justify-between text-xs font-bold">
-                            <span className="text-[#22D3EE]">Total Customer Invoice</span>
-                            <span className="font-mono text-[#BEF264] text-sm">$328.00</span>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2 text-[10px] text-gray-400 px-1">
-                        <CreditCard className="w-3.5 h-3.5 text-[#22D3EE]" />
-                        <span>Instant Chapa payment link generated automatically</span>
-                    </div>
-                </div>
-            ),
-        },
-        {
-            id: 3,
-            icon: Smartphone,
-            tag: 'FIELD MOBILE APP',
-            title: 'Technician Wage Protection',
-            sub: 'Isolated timesheet stopwatches and protected wages billed independently of parts.',
-            accent: 'from-[#38BDF8]/20 via-[#818CF8]/10 to-transparent',
-            badgeColor: 'text-[#38BDF8] border-sky-400/30 bg-sky-400/10',
-            renderContent: () => (
-                <div className="mt-4 space-y-3">
-                    <div className="bg-[#11182B] p-3.5 rounded-xl border border-white/10 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-lg bg-cyan-400/10 text-[#22D3EE] flex items-center justify-center border border-cyan-400/20">
-                                <Clock className="w-4 h-4" />
-                            </div>
-                            <div>
-                                <span className="text-xs font-bold text-white block">Active Work Timer</span>
-                                <span className="text-[10px] font-mono text-[#BEF264]">03h 24m &bull; $35.00/hr</span>
-                            </div>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-white bg-black/50 px-2.5 py-1 rounded-lg border border-white/10">
-                            $119.00 Earned
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[10px] text-gray-400 px-1">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#BEF264]" />
-                        <span>Parts costs are 100% excluded from technician labor payroll</span>
-                    </div>
-                </div>
-            ),
-        },
-    ];
-
     return (
         <div className={`relative w-full max-w-6xl mx-auto ${className}`}>
-            <div className="flex flex-col lg:flex-row items-stretch gap-3.5 w-full min-h-[360px]">
-                {showcaseCards.map((card, index) => {
+            <div className="flex flex-col lg:flex-row items-stretch gap-3 w-full lg:h-[404px]">
+                {SHOWCASE_CARDS.map((card, index) => {
                     const isExpanded = activeIndex === index;
                     const Icon = card.icon;
 
                     return (
                         <motion.div
                             key={card.id}
-                            layout
                             onClick={() => setActiveIndex(index)}
                             onHoverStart={() => setActiveIndex(index)}
-                            className={`relative rounded-3xl border transition-colors cursor-pointer overflow-hidden backdrop-blur-xl ${
+                            animate={{
+                                flexGrow: isExpanded ? 4 : 0.72,
+                            }}
+                            transition={SPRING_TRANSITION}
+                            className={`relative rounded-[14px] border overflow-hidden cursor-pointer select-none min-w-0 lg:flex-1 transition-colors duration-300 ${
                                 isExpanded
-                                    ? 'bg-[#0D1322] border-cyan-500/40 shadow-[0_20px_45px_rgba(0,0,0,0.7)] flex-[3.5] p-7'
-                                    : 'bg-[#0A0F1B] border-white/10 hover:border-white/20 flex-[1] p-5 flex flex-col justify-between items-center'
+                                    ? 'border-white/[0.17]'
+                                    : 'border-white/[0.09] hover:border-white/[0.16]'
                             }`}
-                            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                            style={{
+                                flexBasis: '0%',
+                                background: isExpanded
+                                    ? 'linear-gradient(160deg, #191E28 0%, #11151D 52%, #0B0E14 100%)'
+                                    : 'linear-gradient(175deg, #141821 0%, #0E1117 65%, #0A0D12 100%)',
+                                boxShadow: isExpanded
+                                    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(0, 0, 0, 0.65), 0 5px 0 rgba(7, 9, 13, 0.96), 0 26px 56px -14px rgba(0, 0, 0, 0.88)'
+                                    : 'inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(0, 0, 0, 0.55), 0 4px 0 rgba(7, 9, 13, 0.95), 0 16px 32px -12px rgba(0, 0, 0, 0.8)',
+                            }}
                         >
-                            {/* Ambient Glow on Expanded Card */}
-                            {isExpanded && (
-                                <div className={`absolute -top-16 -right-16 w-52 h-52 bg-gradient-to-br ${card.accent} rounded-full blur-3xl pointer-events-none`} />
-                            )}
+                            {/* Coarse bead-blasted anodized aluminum micro-grain */}
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-[0.085] mix-blend-overlay z-[1]"
+                                style={{
+                                    backgroundImage: COARSE_GRAIN_URI,
+                                    backgroundSize: '130px 130px',
+                                }}
+                            />
 
-                            {/* COLLAPSED STATE */}
-                            {!isExpanded && (
-                                <div className="h-full w-full flex flex-col items-center justify-between py-2 select-none">
-                                    <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 group-hover:text-white">
-                                        <Icon className="w-5 h-5" />
-                                    </div>
+                            {/* Subtle brushed directional metallic sheen */}
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-[0.045] z-[1]"
+                                style={{
+                                    backgroundImage:
+                                        'repeating-linear-gradient(90deg, rgba(255,255,255,0.6) 0px, rgba(255,255,255,0.6) 1px, transparent 1px, transparent 3px)',
+                                }}
+                            />
 
-                                    {/* Vertical Text Label */}
-                                    <div className="[writing-mode:vertical-rl] rotate-180 font-bold text-xs tracking-wider text-gray-400 uppercase py-4">
-                                        {card.title}
-                                    </div>
+                            <MagicCard
+                                className="h-full w-full relative z-[2]"
+                                gradientSize={280}
+                                gradientColor={
+                                    isExpanded
+                                        ? 'rgba(45, 212, 191, 0.08)'
+                                        : 'rgba(148, 163, 184, 0.06)'
+                                }
+                            >
+                                {/* Machined top specular bevel */}
+                                <div
+                                    className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent ${
+                                        isExpanded ? 'via-teal-200/45' : 'via-white/15'
+                                    } to-transparent transition-opacity duration-300`}
+                                />
 
-                                    <span className="text-[10px] font-mono text-gray-500">0{index + 1}</span>
-                                </div>
-                            )}
-
-                            {/* EXPANDED STATE */}
-                            <AnimatePresence>
+                                {/* Subtle hero-matched Magic UI BorderBeam strictly on active pane */}
                                 {isExpanded && (
-                                    <motion.div
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        exit={{ opacity: 0 }}
-                                        transition={{ duration: 0.25 }}
-                                        className="h-full flex flex-col justify-between select-none relative z-10"
-                                    >
-                                        <div>
-                                            {/* Header */}
-                                            <div className="flex items-center justify-between mb-4">
-                                                <div className="w-12 h-12 rounded-2xl bg-[#141C30] border border-white/10 flex items-center justify-center text-[#22D3EE] shadow-inner">
-                                                    <Icon className="w-6 h-6" />
-                                                </div>
-                                                <span className={`text-[9px] font-mono font-bold tracking-widest uppercase px-2.5 py-1 rounded-lg border ${card.badgeColor}`}>
-                                                    {card.tag}
-                                                </span>
+                                    <BorderBeam
+                                        size={155}
+                                        duration={9}
+                                        borderWidth={1}
+                                        colorFrom="rgba(148, 163, 184, 0.35)"
+                                        colorTo="rgba(45, 212, 191, 0.72)"
+                                    />
+                                )}
+
+                                {/* DESKTOP COLLAPSED STRIP */}
+                                <motion.div
+                                    initial={false}
+                                    animate={{
+                                        opacity: isExpanded ? 0 : 1,
+                                    }}
+                                    transition={{ duration: 0.18 }}
+                                    className={`hidden lg:flex absolute inset-0 flex-col items-center justify-between py-6 px-2 ${
+                                        isExpanded ? 'pointer-events-none' : 'pointer-events-auto'
+                                    }`}
+                                >
+                                    <div className="flex flex-col items-center gap-3 w-full">
+                                        <Icon className="w-4 h-4 text-slate-300 shrink-0" strokeWidth={1.65} />
+                                        <div className="w-6 h-px bg-white/[0.11] shadow-[0_1px_0_rgba(0,0,0,0.6)]" />
+                                    </div>
+
+                                    <span className="[writing-mode:vertical-rl] rotate-180 text-[11px] font-medium tracking-[0.14em] uppercase text-slate-300/85 whitespace-nowrap">
+                                        {card.title}
+                                    </span>
+
+                                    <div className="flex flex-col items-center gap-3 w-full">
+                                        <div className="w-6 h-px bg-white/[0.11] shadow-[0_1px_0_rgba(0,0,0,0.6)]" />
+                                        <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+                                            {card.index}
+                                        </span>
+                                    </div>
+                                </motion.div>
+
+                                {/* MOBILE HEADER */}
+                                <div className="flex lg:hidden items-center justify-between px-5 py-4 gap-3">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <span className="text-[11px] font-mono text-slate-500 tabular-nums shrink-0">
+                                            {card.index}
+                                        </span>
+                                        <Icon
+                                            className={`w-4 h-4 shrink-0 ${
+                                                isExpanded ? 'text-teal-300' : 'text-slate-400'
+                                            }`}
+                                            strokeWidth={1.65}
+                                        />
+                                        <span
+                                            className={`text-sm font-medium truncate ${
+                                                isExpanded ? 'text-white' : 'text-slate-300'
+                                            }`}
+                                        >
+                                            {card.title}
+                                        </span>
+                                    </div>
+                                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 shrink-0">
+                                        {isExpanded ? 'Open' : 'View'}
+                                    </span>
+                                </div>
+
+                                {/* EXPANDED CONTENT (fixed desktop width prevents any reflow jitter) */}
+                                <motion.div
+                                    initial={false}
+                                    animate={{
+                                        opacity: isExpanded ? 1 : 0,
+                                        x: isExpanded ? 0 : 12,
+                                    }}
+                                    transition={{
+                                        duration: 0.24,
+                                        ease: [0.22, 1, 0.36, 1],
+                                        delay: isExpanded ? 0.08 : 0,
+                                    }}
+                                    className={`relative z-10 lg:absolute lg:inset-0 flex flex-col justify-between p-5 pt-0 lg:p-6 ${
+                                        isExpanded
+                                            ? 'block pointer-events-auto'
+                                            : 'hidden lg:flex lg:pointer-events-none'
+                                    }`}
+                                >
+                                    <div className="lg:min-w-[460px] lg:max-w-[580px]">
+                                        <div className="hidden lg:flex items-center justify-between mb-3.5">
+                                            <div className="flex items-center gap-2 text-[10px] font-mono font-medium uppercase tracking-[0.16em] text-slate-300">
+                                                <Icon className="w-3.5 h-3.5 text-teal-300" strokeWidth={1.75} />
+                                                <span>{card.tag}</span>
                                             </div>
+                                            <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+                                                {card.index} / 04
+                                            </span>
+                                        </div>
 
-                                            <h3 className="text-xl font-extrabold text-white tracking-tight">
-                                                {card.title}
-                                            </h3>
-                                            <p className="text-xs text-gray-400 mt-1 max-w-md leading-relaxed">
-                                                {card.sub}
-                                            </p>
+                                        <h3 className="hidden lg:block text-[25px] font-semibold tracking-[-0.03em] text-[#F5F7FA] leading-tight">
+                                            {card.title}
+                                        </h3>
+                                        <p className="text-[13px] text-slate-400 mt-0 lg:mt-1 leading-relaxed max-w-lg">
+                                            {card.subtitle}
+                                        </p>
 
-                                            {/* Interactive Custom Component Preview */}
+                                        <div className="mt-4">
                                             {card.renderContent()}
                                         </div>
+                                    </div>
 
-                                        {/* Bottom Action Link */}
-                                        <div className="pt-5 mt-4 border-t border-white/5 flex items-center justify-between">
-                                            <span className="text-[11px] text-gray-400">
-                                                Built into all TradeGrid workspaces
-                                            </span>
-                                            <Link 
-                                                href="/login?tab=register" 
-                                                className="flex items-center gap-1.5 text-xs font-bold text-[#22D3EE] hover:text-[#67e8f9] transition-colors"
-                                            >
-                                                <span>Explore workspace</span>
-                                                <ArrowRight className="w-3.5 h-3.5" />
-                                            </Link>
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+                                    <div className="pt-3.5 mt-4 border-t border-white/[0.08] flex items-center justify-between lg:min-w-[460px] lg:max-w-[580px] shadow-[inset_0_1px_0_rgba(0,0,0,0.45)]">
+                                        <span className="text-[11px] text-slate-500">
+                                            Included in every TradeGrid workspace
+                                        </span>
+                                        <Link
+                                            href="/login?tab=register"
+                                            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-200 hover:text-teal-300 transition-colors shrink-0"
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
+                                            <span>Explore workspace</span>
+                                            <ArrowRight className="w-3.5 h-3.5" />
+                                        </Link>
+                                    </div>
+                                </motion.div>
+                            </MagicCard>
                         </motion.div>
                     );
                 })}
