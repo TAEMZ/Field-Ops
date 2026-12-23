@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { TradeGridLogo } from '../../Components/ui/CompanyLogo';
 import { 
     Mail, 
@@ -10,14 +10,11 @@ import {
     Shield, 
     Building2, 
     User, 
-    Check, 
-    ExternalLink, 
-    Car, 
-    Wrench,
-    CheckCircle2
+    ExternalLink
 } from 'lucide-react';
 
 export default function Login() {
+    const { errors: pageErrors } = usePage().props;
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const initialTab = urlParams && urlParams.get('tab') === 'register' ? 'register' : 'login';
     
@@ -88,31 +85,15 @@ export default function Login() {
                         </div>
                     </div>
 
-                    {/* 3D Isometric Fleet Map Slab Graphic */}
-                    <div className="relative my-6 bg-[#0E1524] rounded-2xl border border-white/10 p-5 overflow-hidden shadow-inner h-48 flex items-center justify-center">
-                        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#22D3EE_1px,transparent_1px)] [background-size:16px_16px]" />
-                        
-                        {/* Layered Isometric Lines */}
-                        <svg className="w-full h-full opacity-60">
-                            <path d="M 30 140 L 140 70 L 250 120 L 140 170 Z" fill="none" stroke="#22D3EE" strokeWidth="1" strokeDasharray="3 3" opacity="0.4" />
-                            <path d="M 40 100 L 140 40 L 240 80 L 140 140 Z" fill="rgba(34, 211, 238, 0.05)" stroke="#22D3EE" strokeWidth="1.5" />
-                            <path d="M 70 80 L 140 95 L 200 65" fill="none" stroke="#22D3EE" strokeWidth="2" />
-                        </svg>
-
-                        {/* Illuminated Vehicle Markers */}
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="relative w-full h-full">
-                                <div className="absolute top-10 left-12 bg-cyan-500/20 border border-cyan-400/40 p-1.5 rounded-lg shadow-lg shadow-cyan-500/30">
-                                    <Car className="w-3.5 h-3.5 text-[#22D3EE]" />
-                                </div>
-                                <div className="absolute top-20 right-14 bg-emerald-500/20 border border-emerald-400/40 p-1.5 rounded-lg shadow-lg shadow-emerald-500/30">
-                                    <Wrench className="w-3.5 h-3.5 text-[#BEF264]" />
-                                </div>
-                                <div className="absolute bottom-8 left-24 bg-gradient-to-r from-[#BEF264] to-[#22D3EE] text-black p-2 rounded-xl shadow-xl shadow-cyan-500/50">
-                                    <Car className="w-4 h-4" />
-                                </div>
-                            </div>
-                        </div>
+                    {/* Isometric Dispatch Showcase Illustration */}
+                    <div className="relative my-6 rounded-2xl border border-white/10 overflow-hidden bg-[#06090F] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.85)] aspect-[16/10]">
+                        <img
+                            src="/images/login-dispatch-preview.jpg"
+                            alt="TradeGrid live dispatch dashboard showing Field Team, active crews, on site tasks, and route pins"
+                            className="w-full h-full object-cover object-center"
+                        />
+                        <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10 rounded-2xl" />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#090E18]/65 to-transparent" />
                     </div>
 
                     {/* Bottom System Status Bar */}
@@ -375,13 +356,16 @@ export default function Login() {
                             </span>
                         </div>
 
-                        {/* Google SSO Button */}
-                        <button
-                            type="button"
-                            onClick={() => {
-                                loginForm.setData('email', 'admin@fieldops.io');
-                                loginForm.setData('password', 'password');
-                            }}
+                        {/* Google OAuth Error Feedback */}
+                        {pageErrors?.google && (
+                            <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[11px] text-red-300">
+                                {pageErrors.google}
+                            </div>
+                        )}
+
+                        {/* Google SSO Link (Real Laravel OAuth 2.0) */}
+                        <a
+                            href="/auth/google/redirect"
                             className="w-full bg-[#080D17] hover:bg-[#12192A] border border-white/10 rounded-xl py-2.5 px-4 text-xs font-semibold text-gray-200 flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
                         >
                             <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -391,7 +375,7 @@ export default function Login() {
                                 <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
                             </svg>
                             <span>Sign in with Google</span>
-                        </button>
+                        </a>
 
                         {/* Security Footer Note */}
                         <div className="mt-6 flex items-center justify-center gap-1.5 text-[11px] text-gray-500">
